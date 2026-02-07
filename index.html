@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GamerCash BD - Global Earning App</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        deepSpace: '#020617',
+                        nebula: '#0f172a',
+                        neonCyan: '#00f3ff',
+                        neonPurple: '#bc13fe',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        glassBorder: 'rgba(255, 255, 255, 0.1)'
+                    },
+                    fontFamily: {
+                        sans: ['Poppins', 'sans-serif'],
+                        cyber: ['Orbitron', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-cyan': '0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3)',
+                        'neon-purple': '0 0 10px rgba(188, 19, 254, 0.5), 0 0 20px rgba(188, 19, 254, 0.3)',
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* GLOBAL STYLES */
+        body {
+            background: linear-gradient(160deg, #020617 0%, #0f172a 50%, #1e1b4b 100%);
+            color: white;
+            height: 100dvh; /* Mobile Exact Height */
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* GLASSMORPHISM */
+        .glass-panel {
+            background: rgba(20, 20, 40, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+
+        /* 3D ICON EFFECTS */
+        .icon-3d-red { 
+            text-shadow: 2px 2px 0px #8b0000;
+            background: linear-gradient(to bottom, #ff4d4d, #cc0000);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .icon-3d-gold { 
+            text-shadow: 2px 2px 0px #b8860b;
+            background: linear-gradient(to bottom, #ffd700, #daa520);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .icon-3d-diamond { 
+            text-shadow: 2px 2px 0px #008b8b;
+            background: linear-gradient(to bottom, #00f3ff, #008b8b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* UI UTILITIES */
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .nav-active { color: #00f3ff; text-shadow: 0 0 10px #00f3ff; transform: translateY(-5px); }
+        .nav-item { transition: all 0.3s ease; }
+        
+        /* CIRCULAR LOADER */
+        .circular-chart { display: block; margin: 0 auto; max-width: 100%; max-height: 250px; }
+        .circle-bg { fill: none; stroke: #eee; stroke-width: 3.8; opacity: 0.1; }
+        .circle { fill: none; stroke-width: 2.8; stroke-linecap: round; animation: progress 1s ease-out forwards; }
+        @keyframes progress { 0% { stroke-dasharray: 0 100; } }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div id="night-guard" class="hidden fixed inset-0 z-[100] bg-black/95 flex flex-col items-center justify-center text-center p-6 backdrop-blur-xl">
+        <i class="fas fa-shield-virus text-7xl text-red-500 mb-6 animate-pulse"></i>
+        <h2 class="text-3xl font-cyber font-bold text-red-500 mb-2">SECURITY ALERT</h2>
+        <p class="text-gray-300 mb-6" data-i18n="cheat_msg">Suspicious activity detected. VPN or Tab Switching is not allowed.</p>
+        <button onclick="location.reload()" class="px-8 py-3 bg-red-600 rounded-full font-bold shadow-lg shadow-red-500/50">RELOAD SYSTEM</button>
+    </div>
+
+    <div id="country-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel w-full max-w-sm h-[70vh] flex flex-col p-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-neonCyan font-cyber text-xl">Select Region</h3>
+                <button onclick="toggleCountryModal()" class="text-gray-400 hover:text-white"><i class="fas fa-times"></i></button>
+            </div>
+            <input type="text" id="country-search" onkeyup="filterCountries()" placeholder="Search 195+ Countries..." class="w-full bg-deepSpace/50 border border-white/10 rounded-lg p-3 text-white mb-4 focus:border-neonCyan outline-none">
+            <div id="country-list" class="overflow-y-auto flex-1 space-y-2 hide-scrollbar">
+                </div>
+        </div>
+    </div>
+
+    <div class="flex flex-col h-full relative">
+        
+        <header class="flex-none pt-safe-top bg-deepSpace/80 backdrop-blur-md border-b border-white/5 z-50">
+            <div class="bg-gradient-to-r from-neonPurple/20 to-neonCyan/20 py-1">
+                <marquee class="text-xs font-bold text-neonCyan font-cyber">
+                    🚀 NEWS: User [UID:8829] redeemed 5000 FreeFire Diamonds! | 💰 Bitcoin Withdrawal Enabled | 🛡️ Night Guard Active.
+                </marquee>
+            </div>
+            <div class="flex justify-between items-center px-4 py-3">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-neonCyan to-blue-600 flex items-center justify-center shadow-neon-cyan">
+                        <i class="fas fa-gamepad text-white"></i>
+                    </div>
+                    <span class="text-lg font-cyber font-bold tracking-wider">GAMER<span class="text-neonPurple">CASH</span></span>
+                </div>
+                <div onclick="toggleCountryModal()" class="glass-panel px-3 py-1 flex items-center gap-2 cursor-pointer active:scale-95 transition">
+                    <span id="current-flag" class="text-lg">🇺🇸</span>
+                    <span id="current-lang" class="text-xs font-bold">EN</span>
+                    <i class="fas fa-chevron-down text-[10px] text-gray-400"></i>
+                </div>
+            </div>
+        </header>
+
+        <main id="app-content" class="flex-1 overflow-y-auto hide-scrollbar pb-24 p-4 relative">
+            
+            <section id="view-home" class="space-y-6">
+                <div class="glass-panel p-6 relative overflow-hidden group">
+                    <div class="absolute -top-12 -right-12 w-32 h-32 bg-neonCyan/20 rounded-full blur-3xl group-hover:bg-neonCyan/40 transition"></div>
+                    <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-neonCyan to-neonPurple"></div>
+                    
+                    <p class="text-gray-400 text-xs font-bold tracking-widest mb-1" data-i18n="balance">TOTAL BALANCE</p>
+                    <div class="flex items-end gap-2 mb-4">
+                        <h1 class="text-4xl font-cyber font-bold text-white" id="display-balance">0.00</h1>
+                        <span class="text-neonCyan font-bold mb-2">GC</span>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="switchView('tasks')" class="flex-1 bg-neonCyan/10 border border-neonCyan/50 text-neonCyan py-2 rounded-lg font-bold text-sm hover:bg-neonCyan hover:text-black transition shadow-neon-cyan">
+                            <i class="fas fa-play mr-1"></i> <span data-i18n="earn">EARN</span>
+                        </button>
+                        <button onclick="switchView('wallet')" class="flex-1 bg-neonPurple/10 border border-neonPurple/50 text-neonPurple py-2 rounded-lg font-bold text-sm hover:bg-neonPurple hover:text-white transition shadow-neon-purple">
+                            <i class="fas fa-wallet mr-1"></i> <span data-i18n="cashout">CASHOUT</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="glass-panel p-3 flex items-center gap-3">
+                        <i class="fas fa-users text-2xl icon-3d-gold"></i>
+                        <div>
+                            <p class="text-[10px] text-gray-400">Online</p>
+                            <p class="font-bold font-cyber">14,203</p>
+                        </div>
+                    </div>
+                    <div class="glass-panel p-3 flex items-center gap-3">
+                        <i class="fas fa-coins text-2xl icon-3d-diamond"></i>
+                        <div>
+                            <p class="text-[10px] text-gray-400">Paid Out</p>
+                            <p class="font-bold font-cyber">$8.2M</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h3 class="font-cyber font-bold text-white mb-3 flex items-center gap-2">
+                        <i class="fas fa-gift text-neonPurple"></i> <span data-i18n="referral">Team Rewards</span>
+                    </h3>
+                    <div class="glass-panel p-4 flex justify-between items-center text-center">
+                        <div>
+                            <div class="w-12 h-12 rounded-full bg-blue-500/20 flex items-center justify-center mx-auto mb-1 border border-blue-500">
+                                <span class="font-bold text-blue-400">15%</span>
+                            </div>
+                            <span class="text-[10px] text-gray-400">Level 1</span>
+                        </div>
+                        <div class="h-8 w-[1px] bg-white/10"></div>
+                        <div>
+                            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center mx-auto mb-1 border border-purple-500">
+                                <span class="font-bold text-purple-400">12%</span>
+                            </div>
+                            <span class="text-[10px] text-gray-400">Level 2</span>
+                        </div>
+                        <div class="h-8 w-[1px] bg-white/10"></div>
+                        <div>
+                            <div class="w-12 h-12 rounded-full bg-yellow-500/20 flex items-center justify-center mx-auto mb-1 border border-yellow-500">
+                                <span class="font-bold text-yellow-400">10%</span>
+                            </div>
+                            <span class="text-[10px] text-gray-400">Level 3</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-tasks" class="hidden space-y-6">
+                <div class="flex justify-between items-end">
+                    <h2 class="text-2xl font-cyber font-bold text-white" data-i18n="mission_hub">Mission Hub</h2>
+                    <div class="text-xs text-gray-400">Reset: 12:00 AM</div>
+                </div>
+
+                <div class="glass-panel p-4 flex items-center justify-between border-l-4 border-l-yellow-500">
+                    <div>
+                        <p class="text-xs text-gray-400 mb-1">Daily Ad Limit</p>
+                        <p class="font-cyber font-bold text-xl"><span id="ad-count">0</span> / 80</p>
+                    </div>
+                    <div id="cooldown-timer-ui" class="hidden relative w-12 h-12">
+                        <svg viewBox="0 0 36 36" class="circular-chart stroke-neonCyan">
+                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            <path class="circle" stroke-dasharray="100, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center text-[10px] font-bold" id="cooldown-text">60</div>
+                    </div>
+                </div>
+
+                <div class="space-y-4" id="task-container">
+                    </div>
+                
+                <button id="google-ad-btn" onclick="watchGoogleAd()" class="w-full py-4 bg-gradient-to-r from-yellow-600 to-orange-600 rounded-xl font-bold font-cyber shadow-lg flex items-center justify-center gap-2 hover:scale-[1.02] transition">
+                    <i class="fas fa-ad text-xl"></i> 
+                    <span data-i18n="watch_ad">WATCH SPONSORED AD (+15)</span>
+                </button>
+            </section>
+
+            <section id="view-wallet" class="hidden space-y-6">
+                <h2 class="text-2xl font-cyber font-bold text-white" data-i18n="global_payout">Global Payout</h2>
+
+                <div class="flex p-1 bg-black/40 rounded-xl">
+                    <button onclick="toggleWalletMode('crypto')" id="tab-crypto" class="flex-1 py-2 rounded-lg bg-neonPurple text-white font-bold text-xs transition">CRYPTO / WALLET</button>
+                    <button onclick="toggleWalletMode('game')" id="tab-game" class="flex-1 py-2 rounded-lg text-gray-400 font-bold text-xs transition">GAME ID</button>
+                </div>
+
+                <div class="glass-panel p-6 space-y-4">
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1 mb-1 block">Payment Method</label>
+                        <select id="withdraw-method" onchange="updateWithdrawInput()" class="w-full bg-deepSpace/80 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-neonPurple">
+                            </select>
+                    </div>
+
+                    <div>
+                        <label id="input-label" class="text-xs text-gray-400 ml-1 mb-1 block">Wallet Address</label>
+                        <input type="text" id="withdraw-target" placeholder="Enter TRC20 Address" class="w-full bg-deepSpace/80 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-neonPurple transition-all">
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-gray-400 ml-1 mb-1 block">Amount</label>
+                        <input type="number" placeholder="Min: 1000 GC" class="w-full bg-deepSpace/80 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-neonPurple">
+                    </div>
+
+                    <button onclick="processWithdraw()" class="w-full py-3 bg-neonPurple rounded-lg font-bold shadow-neon-purple mt-2">
+                        REQUEST WITHDRAWAL
+                    </button>
+                </div>
+
+                <h3 class="font-bold text-sm text-gray-400 border-b border-white/10 pb-2">Recent Transactions</h3>
+                <div class="space-y-2 text-xs">
+                    <div class="flex justify-between p-3 bg-white/5 rounded">
+                        <span>Binance USDT</span>
+                        <span class="text-yellow-400">Pending</span>
+                    </div>
+                </div>
+            </section>
+        
+        </main>
+
+        <a href="#" class="fixed bottom-24 right-4 z-40 bg-gradient-to-r from-blue-500 to-cyan-500 w-12 h-12 rounded-full flex items-center justify-center shadow-lg shadow-cyan-500/50 animate-bounce">
+            <i class="fab fa-telegram-plane text-white text-xl"></i>
+        </a>
+
+        <nav class="flex-none bg-deepSpace/90 backdrop-blur-xl border-t border-white/5 pb-safe-bottom z-50">
+            <div class="flex justify-around items-center h-16">
+                <button onclick="switchView('home')" id="nav-home" class="nav-item nav-active flex flex-col items-center gap-1">
+                    <i class="fas fa-home text-lg"></i>
+                    <span class="text-[10px] font-bold">Home</span>
+                </button>
+                <button onclick="switchView('tasks')" id="nav-tasks" class="nav-item text-gray-500 flex flex-col items-center gap-1">
+                    <i class="fas fa-layer-group text-lg"></i>
+                    <span class="text-[10px] font-bold">Tasks</span>
+                </button>
+                <button onclick="switchView('wallet')" id="nav-wallet" class="nav-item text-gray-500 flex flex-col items-center gap-1">
+                    <i class="fas fa-wallet text-lg"></i>
+                    <span class="text-[10px] font-bold">Wallet</span>
+                </button>
+                <button class="nav-item text-gray-500 flex flex-col items-center gap-1">
+                    <i class="fas fa-user-astronaut text-lg"></i>
+                    <span class="text-[10px] font-bold">Profile</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <div id="video-overlay" class="hidden fixed inset-0 z-[200] bg-black flex flex-col">
+        <div class="h-64 bg-black relative flex items-center justify-center border-b border-neonCyan">
+            <i class="fab fa-youtube text-6xl text-red-600 animate-pulse"></i>
+            <p class="absolute bottom-2 left-2 text-xs text-gray-500">YouTube IFrame API Active</p>
+        </div>
+        <div class="flex-1 bg-gray-900 p-6">
+            <h2 class="text-xl font-bold text-white mb-2">Watching Premium Content...</h2>
+            <div class="w-full bg-gray-800 h-4 rounded-full overflow-hidden mb-4">
+                <div id="video-progress" class="h-full bg-neonCyan w-0 transition-all duration-1000 ease-linear"></div>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-neonCyan font-mono text-xl" id="timer-display">60s</span>
+                <span class="text-red-400 text-xs animate-pulse">DO NOT SWITCH TABS</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- GLOBAL STATE ---
+        const AppState = {
+            balance: 150.00,
+            adCount: 0,
+            isCooldown: false,
+            lang: 'EN'
+        };
+
+        // --- LOCALIZATION DATA ---
+        const i18n = {
+            EN: { balance: "TOTAL BALANCE", earn: "EARN", cashout: "CASHOUT", referral: "Team Rewards", mission_hub: "Mission Hub", watch_ad: "WATCH SPONSORED AD", cheat_msg: "Suspicious activity detected. VPN or Tab Switching is not allowed." },
+            BN: { balance: "মোট ব্যালেন্স", earn: "আয় করুন", cashout: "টাকা তুলুন", referral: "টিম বোনাস", mission_hub: "মিশন হাব", watch_ad: "স্পন্সর বিজ্ঞাপন দেখুন", cheat_msg: "সন্দেহজনক কার্যকলাপ। ভিপিএন বা ট্যাব পরিবর্তন অনুমোদিত নয়।" },
+            HI: { balance: "कुल शेष", earn: "कमाई करें", cashout: "निकासी", referral: "टीम पुरस्कार", mission_hub: "मिशन हब", watch_ad: "विज्ञापन देखें", cheat_msg: "सदिग्ध गतिविधि। वीपीएन की अनुमति नहीं है।" },
+            // Add AR, RU, ES here...
+        };
+
+        const countries = [
+            { code: 'US', name: 'United States', flag: '🇺🇸', lang: 'EN' },
+            { code: 'BD', name: 'Bangladesh', flag: '🇧🇩', lang: 'BN' },
+            { code: 'IN', name: 'India', flag: '🇮🇳', lang: 'HI' },
+            { code: 'SA', name: 'Saudi Arabia', flag: '🇸🇦', lang: 'AR' },
+            { code: 'RU', name: 'Russia', flag: '🇷🇺', lang: 'RU' },
+            { code: 'BR', name: 'Brazil', flag: '🇧🇷', lang: 'PT' },
+        ];
+
+        // --- INIT ---
+        window.onload = () => {
+            renderTasks();
+            populateCountries();
+            updateBalance();
+            
+            // NIGHT GUARD LOGIC
+            document.addEventListener('visibilitychange', () => {
+                if(document.hidden) {
+                    document.getElementById('night-guard').classList.remove('hidden');
+                }
+            });
+        };
+
+        // --- NAVIGATION LOGIC ---
+        function switchView(viewId) {
+            ['home', 'tasks', 'wallet'].forEach(v => {
+                document.getElementById('view-'+v).classList.add('hidden');
+                document.getElementById('nav-'+v).classList.remove('nav-active', 'text-neonCyan');
+                document.getElementById('nav-'+v).classList.add('text-gray-500');
+            });
+            document.getElementById('view-'+viewId).classList.remove('hidden');
+            document.getElementById('nav-'+viewId).classList.add('nav-active', 'text-neonCyan');
+            document.getElementById('nav-'+viewId).classList.remove('text-gray-500');
+        }
+
+        // --- TASK LOGIC (YOUTUBE) ---
+        function renderTasks() {
+            const container = document.getElementById('task-container');
+            let html = '';
+            for(let i=1; i<=10; i++) {
+                html += `
+                <div class="glass-panel p-3 flex gap-3 items-center">
+                    <div class="w-24 h-16 bg-black rounded relative overflow-hidden group">
+                        <img src="https://img.youtube.com/vi/dQw4w9WgXcQ/mqdefault.jpg" class="opacity-60 object-cover w-full h-full">
+                        <div class="absolute inset-0 flex items-center justify-center"><i class="fas fa-play text-white"></i></div>
+                    </div>
+                    <div class="flex-1">
+                        <h4 class="font-bold text-sm text-gray-200">Premium Task #${i}</h4>
+                        <span class="text-xs text-neonCyan">+30 Tokens</span>
+                    </div>
+                    <button onclick="startVideoTask(${i})" class="bg-gradient-to-r from-neonCyan to-blue-500 text-black px-4 py-2 rounded-lg font-bold text-xs hover:scale-105 transition">START</button>
+                </div>`;
+            }
+            container.innerHTML = html;
+        }
+
+        function startVideoTask(id) {
+            const overlay = document.getElementById('video-overlay');
+            const timerDisplay = document.getElementById('timer-display');
+            const progress = document.getElementById('video-progress');
+            
+            overlay.classList.remove('hidden');
+            let timeLeft = 10; // Demo time (Real: 60)
+            
+            const interval = setInterval(() => {
+                // Night Guard Check inside Task
+                if(document.hidden) {
+                    clearInterval(interval);
+                    return; // Alert will handle refresh
+                }
+
+                timeLeft--;
+                timerDisplay.innerText = timeLeft + "s";
+                progress.style.width = ((10 - timeLeft) / 10 * 100) + "%";
+
+                if(timeLeft <= 0) {
+                    clearInterval(interval);
+                    overlay.classList.add('hidden');
+                    addFunds(30);
+                    alert("Task Complete! +30 Tokens");
+                }
+            }, 1000);
+        }
+
+        // --- AD LOGIC & COOLDOWN ---
+        function watchGoogleAd() {
+            if(AppState.isCooldown) return;
+            if(AppState.adCount >= 80) { alert("Daily Limit Reached"); return; }
+
+            // Simulate Ad
+            AppState.adCount++;
+            document.getElementById('ad-count').innerText = AppState.adCount;
+            
+            if(AppState.adCount % 20 === 0) {
+                triggerCooldown();
+            } else {
+                addFunds(15);
+            }
+        }
+
+        function triggerCooldown() {
+            AppState.isCooldown = true;
+            const btn = document.getElementById('google-ad-btn');
+            const timerUI = document.getElementById('cooldown-timer-ui');
+            const timerText = document.getElementById('cooldown-text');
+            
+            btn.classList.add('opacity-50', 'grayscale');
+            timerUI.classList.remove('hidden');
+            
+            let cd = 60;
+            const timer = setInterval(() => {
+                cd--;
+                timerText.innerText = cd;
+                if(cd <= 0) {
+                    clearInterval(timer);
+                    AppState.isCooldown = false;
+                    btn.classList.remove('opacity-50', 'grayscale');
+                    timerUI.classList.add('hidden');
+                }
+            }, 1000);
+        }
+
+        function addFunds(amount) {
+            AppState.balance += amount;
+            updateBalance();
+        }
+
+        function updateBalance() {
+            document.getElementById('display-balance').innerText = AppState.balance.toFixed(2);
+        }
+
+        // --- WALLET DYNAMICS ---
+        const walletMethods = {
+            crypto: [
+                { name: 'Binance (USDT)', type: 'TRC20 Address' },
+                { name: 'Bkash', type: 'Personal Number' },
+                { name: 'Nagad', type: 'Personal Number' },
+                { name: 'PayPal', type: 'Email Address' }
+            ],
+            game: [
+                { name: 'Free Fire Diamonds', type: 'Player U-ID' },
+                { name: 'PUBG UC', type: 'Player U-ID' }
+            ]
+        };
+
+        function toggleWalletMode(mode) {
+            const select = document.getElementById('withdraw-method');
+            select.innerHTML = ''; // Clear
+            
+            // Styles
+            if(mode === 'crypto') {
+                document.getElementById('tab-crypto').className = "flex-1 py-2 rounded-lg bg-neonPurple text-white font-bold text-xs transition";
+                document.getElementById('tab-game').className = "flex-1 py-2 rounded-lg text-gray-400 font-bold text-xs transition";
+            } else {
+                document.getElementById('tab-game').className = "flex-1 py-2 rounded-lg bg-neonCyan text-black font-bold text-xs transition";
+                document.getElementById('tab-crypto').className = "flex-1 py-2 rounded-lg text-gray-400 font-bold text-xs transition";
+            }
+
+            walletMethods[mode].forEach(m => {
+                let opt = document.createElement('option');
+                opt.value = m.type; // Storing type in value for easy access
+                opt.innerText = m.name;
+                select.appendChild(opt);
+            });
+            updateWithdrawInput();
+        }
+
+        function updateWithdrawInput() {
+            const select = document.getElementById('withdraw-method');
+            const type = select.value;
+            document.getElementById('input-label').innerText = type;
+            document.getElementById('withdraw-target').placeholder = `Enter ${type}`;
+        }
+
+        function processWithdraw() {
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "PROCESSING...";
+            btn.disabled = true;
+            setTimeout(() => {
+                alert("Withdrawal Request Sent Successfully!");
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }, 1500);
+        }
+
+        // --- LOCALIZATION & COUNTRIES ---
+        function populateCountries() {
+            const list = document.getElementById('country-list');
+            countries.forEach(c => {
+                let item = document.createElement('div');
+                item.className = "flex items-center gap-3 p-3 rounded-lg hover:bg-white/10 cursor-pointer transition";
+                item.innerHTML = `<span class="text-2xl">${c.flag}</span> <span class="font-bold text-sm">${c.name}</span>`;
+                item.onclick = () => setLanguage(c);
+                list.appendChild(item);
+            });
+            // Init Wallet
+            toggleWalletMode('crypto');
+        }
+
+        function toggleCountryModal() {
+            document.getElementById('country-modal').classList.toggle('hidden');
+        }
+
+        function filterCountries() {
+            const term = document.getElementById('country-search').value.toLowerCase();
+            const items = document.getElementById('country-list').children;
+            Array.from(items).forEach(item => {
+                const name = item.innerText.toLowerCase();
+                item.style.display = name.includes(term) ? 'flex' : 'none';
+            });
+        }
+
+        function setLanguage(c) {
+            AppState.lang = c.lang;
+            document.getElementById('current-flag').innerText = c.flag;
+            document.getElementById('current-lang').innerText = c.lang;
+            toggleCountryModal();
+            
+            // Apply Translations
+            if(i18n[c.lang]) {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if(i18n[c.lang][key]) el.innerText = i18n[c.lang][key];
+                });
+            }
+        }
+
+    </script>
+</body>
+</html>
